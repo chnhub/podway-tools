@@ -1,0 +1,20 @@
+:80 {
+	encode gzip
+
+	handle_path /memos/* {
+		reverse_proxy memos:5230
+	}
+
+	handle_path /pdf/* {
+		reverse_proxy stirling-pdf:8080
+	}
+
+	handle_path /nodered/* {
+		reverse_proxy node-red:1880
+	}
+
+	handle {
+		header Content-Type "text/html; charset=utf-8"
+		respond `<html><head><meta charset="utf-8"><title>工具箱</title></head><body style="font-family:sans-serif;max-width:480px;margin:60px auto;line-height:2"><h2>工具箱</h2><ul><li><a href="/memos/">Memos 随手记</a></li><li><a href="/pdf/">Stirling PDF</a></li><li><a href="/nodered/">Node-RED</a></li></ul></body></html>` 200
+	}
+}
