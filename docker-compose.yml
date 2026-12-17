@@ -1,0 +1,64 @@
+services:
+  memos:
+    image: usememos/memos:stable
+    container_name: memos
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - memos_data:/var/opt/memos
+    expose:
+      - "5230"
+
+  stirling-pdf:
+    image: stirlingtools/stirling-pdf:latest
+    container_name: stirling-pdf
+    restart: unless-stopped
+    mem_limit: 768m
+    environment:
+      - TZ=Asia/Shanghai
+      - DOCKER_ENABLE_SECURITY=false
+      - LANGS=zh_CN
+    volumes:
+      - pdf_data:/configs
+      - pdf_logs:/logs
+    expose:
+      - "8080"
+
+  node-red:
+    image: nodered/node-red:latest
+    container_name: node-red
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - nodered_data:/data
+    expose:
+      - "1880"
+
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    restart: unless-stopped
+    mem_limit: 128m
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - memos
+      - stirling-pdf
+      - node-red
+
+volumes:
+  memos_data:
+  pdf_data:
+  pdf_logs:
+  nodered_data:
+  caddy_data:
+  caddy_config:
